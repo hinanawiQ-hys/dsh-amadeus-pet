@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牧濑红莉栖 · 桌宠</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- 桌宠容器：整体透明，只有立绘和气泡是可点的 -->
+  <div id="pet-root" class="pet-root" data-phase="hidden">
+    <!-- 气泡：独立元素。点它才推进相位，点人物不算 -->
+    <div id="bubble" class="bubble" role="dialog" aria-live="polite" hidden>
+      <div class="bubble-content" id="bubble-content"></div>
+      <div class="bubble-hint" id="bubble-hint"></div>
+      <span class="bubble-tail" aria-hidden="true"></span>
+    </div>
+
+    <!-- 人物：拖拽与摸头热区 -->
+    <div id="character" class="character" title="牧濑红莉栖">
+      <img id="pose" class="pose" alt="牧濑红莉栖" draggable="false">
+      <div class="head-zone" id="head-zone" aria-hidden="true"></div>
+    </div>
+
+    <div id="status-badge" class="status-badge" hidden></div>
+  </div>
+  <script type="module" src="./dist/app.js"></script>
+</body>
+</html>

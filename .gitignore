@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+frontend/dist/
+
+# 本机缓存与代理配置（每个机器不同，不进仓库）
+.npmrc
+.electron-cache/
+*.log
+
+# 编译出来的本机二进制（源码在 tools/*.swift）
+tools/cutout
+tools/cutout-person
+
+# 系统垃圾
+.DS_Store
+
+# 被否决的早期草稿（保留在本地，不进仓库）
+assets/makise-chibi.png
+assets/makise-chibi-v2.png
+assets/makise-chibi-v3.png
+assets/archive/
