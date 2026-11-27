@@ -5,7 +5,7 @@
  * 前端（未来任何渲染层）只负责把指针事件翻译成 {@link PetEvent}，
  * 再把 {@link PetSnapshot} 画出来。
  *
- * @module kurisu-pet/src/core/state
+ * @module dsh-amadeus-pet/src/core/state
  */
 
 /** 气泡的三个相位。 */

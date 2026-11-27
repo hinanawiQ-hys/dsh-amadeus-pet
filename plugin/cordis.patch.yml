@@ -1,6 +1,6 @@
-# dsh-kurisu-pet 的 bundle patch：把插件行插进组合。
+# dsh-amadeus-pet 的 bundle patch：把插件行插进组合。
 # 一行同时挂宿主半（数据接口）与浏览器半（页面内桌宠，见 dsh.client）。
 - insert:
-    - id: kurisu-pet
-      name: dsh-kurisu-pet
+    - id: amadeus-pet
+      name: dsh-amadeus-pet
       config: {}

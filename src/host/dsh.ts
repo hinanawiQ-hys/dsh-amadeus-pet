@@ -9,7 +9,7 @@
  * 这里不 import 任何 DSH 包，只按结构匹配——服务对象形状对得上就能用，
  * 因此在宿主里跑、在测试里塞假对象、在 Electron 主进程里跑，都是同一份代码。
  *
- * @module kurisu-pet/src/host/dsh
+ * @module dsh-amadeus-pet/src/host/dsh
  */
 
 import { createAccountBalanceQuery, createFallbackBalanceQuery, createOfficialApiBalanceQuery } from '../data/balance.ts'

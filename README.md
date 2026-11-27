@@ -1,4 +1,4 @@
-# kurisu-pet · 牧濑红莉栖桌宠
+# dsh-amadeus-pet · 牧濑红莉栖桌宠
 
 **渲染在 DSH 页面里**的桌宠：悬停出气泡、点气泡看余额与剩余 token，点人物不推进。交互遵循需求原文：
 
@@ -17,7 +17,7 @@
 | 形态 | 说明 |
 | --- | --- |
 | **页面内**（默认） | 由 `plugin/client.js` 渲染在 DSH 界面右下角。**DSH 全屏时天然可见**，不涉及 macOS 的 Space |
-| 独立桌面窗口（可选） | 设 `DSH_KURISU_PET_DESKTOP=1` 才会拉起 Electron 窗口；它在 macOS 原生全屏时会不可见（系统把别的 App 的全屏 Space 屏蔽了），已不是默认路径 |
+| 独立桌面窗口（可选） | 设 `DSH_AMADEUS_PET_DESKTOP=1` 才会拉起 Electron 窗口；它在 macOS 原生全屏时会不可见（系统把别的 App 的全屏 Space 屏蔽了），已不是默认路径 |
 
 > 早期版本是可独立浮在桌面上的 Electron 窗口。实测在 macOS 原生全屏下，
 > 把窗层提到 `screen-saver`、`visibleOnAllWorkspaces`、`dock.hide()`、反复 `moveTop()`
@@ -28,7 +28,7 @@
 
 ```bash
 npm install && npm run build          # 装依赖 + 打包渲染层与客户端插件
-ln -sfn "$(pwd)/plugin" ~/.dsh/profiles/<你的profile>/node_modules/dsh-kurisu-pet
+ln -sfn "$(pwd)/plugin" ~/.dsh/profiles/<你的profile>/node_modules/dsh-amadeus-pet
 ```
 
 > `plugin/package.json` 里的 `dsh.client` 清单让 DSH 把 `client.js` 一起装进页面；
@@ -41,8 +41,8 @@ ln -sfn "$(pwd)/plugin" ~/.dsh/profiles/<你的profile>/node_modules/dsh-kurisu-
 
 ```yaml
 - insert:
-    - id: kurisu-pet
-      name: dsh-kurisu-pet
+    - id: dsh-amadeus-pet
+      name: dsh-amadeus-pet
 ```
 
 重启 DSH：桌宠自动出现，DSH 关闭时自动退出（含崩溃兜底）。
@@ -54,7 +54,7 @@ npm run preview                # 真实模式（未连 DSH 时显示不可用）
 PET_DEMO=1 npm run preview     # 演示数据，气泡里会标注
 ```
 
-> 插件根目录按自身位置推导，clone 到任何路径都能跑；需要指向别处时设 `DSH_KURISU_PET_ROOT`。
+> 插件根目录按自身位置推导，clone 到任何路径都能跑；需要指向别处时设 `DSH_AMADEUS_PET_ROOT`。
 
 ## 目录
 
@@ -131,7 +131,7 @@ test/                   79 个用例
 
 > 项目已移出 `~/Documents`：macOS 的 TCC 会让 esbuild / Electron 这类独立二进制读不到
 > 受保护目录里的文件（实测 esbuild 在 `~/Documents` 下打包会直接挂死）。
-> 现在实际位置是 `~/kurisu-pet`，工作区里留了一个同名软链。
+> 现在实际位置是 `~/dsh-amadeus-pet`，工作区里留了一个同名软链。
 
 ```bash
 npm install                      # 依赖（esbuild / electron / playwright）
@@ -169,7 +169,7 @@ assets/preview/03-info.png   点气泡 → 余额 + 剩余 token
 ```
 DSH 进程内                                 桌宠进程
 ┌──────────────────────────┐              ┌───────────────────┐
-│ 插件 dsh-kurisu-pet      │              │ frontend/server.mjs│
+│ 插件 dsh-amadeus-pet      │              │ frontend/server.mjs│
 │  ctx.sessions / agents   │  HTTP        │  /pet/info         │
 │  ctx.tokenMeter          │ ──────────►  │   ↑ 探测 38571..   │
 │  → 127.0.0.1:38571       │  /pet/token  │  以太泡渲染        │
@@ -209,7 +209,7 @@ ctx.reflect.get('tokenMeter', false)   // 不存在时返回 undefined，不抛
 
 插件因此不需要把服务声明成"必需"，任何服务缺失都只影响对应那一行数据。
 
-端口默认 `38571`，被占用会顺序往后试 10 个；两端都用同一个环境变量 `DSH_KURISU_PET_PORT`。
+端口默认 `38571`，被占用会顺序往后试 10 个；两端都用同一个环境变量 `DSH_AMADEUS_PET_PORT`。
 
 ## 点击穿透是怎么做的
 

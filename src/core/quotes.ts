@@ -4,7 +4,7 @@
  * 只收录能确认是她本人口头禅的几句，宁可少也不要写错——台词池是数据，
  * 想加随时往 KURISU_QUOTES 里追加即可，不必改逻辑。
  *
- * @module kurisu-pet/src/core/quotes
+ * @module dsh-amadeus-pet/src/core/quotes
  */
 
 import type { Quote } from './state.ts'
@@ -35,7 +35,7 @@ export function createQuotePicker(
   quotes: readonly Quote[] = KURISU_QUOTES,
   random: Random = Math.random,
 ): () => Quote {
-  if (quotes.length === 0) throw new Error('kurisu-pet: 台词池为空')
+  if (quotes.length === 0) throw new Error('dsh-amadeus-pet: 台词池为空')
 
   let lastId: string | null = null
 

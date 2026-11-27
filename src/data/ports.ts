@@ -4,7 +4,7 @@
  * 这样余额可以来自「DSH 账号服务」也可以是「DeepSeek 官方 API Key」，
  * 剩余 token 可以来自 `ctx.tokenMeter`，未来换成别的实现也不用动状态机。
  *
- * @module kurisu-pet/src/data/ports
+ * @module dsh-amadeus-pet/src/data/ports
  */
 
 import type { BalanceView, TokenView } from '../core/state.ts'

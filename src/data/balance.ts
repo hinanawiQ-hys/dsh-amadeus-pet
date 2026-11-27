@@ -10,7 +10,7 @@
  * 两条路都遵守同一条铁律：**失败就抛错，绝不返回 0**。
  * 0 余额只能来自接口真的说 0。
  *
- * @module kurisu-pet/src/data/balance
+ * @module dsh-amadeus-pet/src/data/balance
  */
 
 import type { BalanceView, WalletView } from '../core/state.ts'
@@ -24,7 +24,7 @@ const DECIMAL = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 
 function asDecimal(value: unknown, field: string): string {
   if (typeof value !== 'string' || !DECIMAL.test(value)) {
-    throw new Error(`kurisu-pet: 余额字段 ${field} 不是合法十进制：${String(value)}`)
+    throw new Error(`dsh-amadeus-pet: 余额字段 ${field} 不是合法十进制：${String(value)}`)
   }
   return value
 }
@@ -39,7 +39,7 @@ export interface AccountBalanceSnapshotLike {
 /** 把账号服务快照投影成 {@link BalanceView}。 */
 export function accountBalanceFromSnapshot(raw: AccountBalanceSnapshotLike): BalanceView {
   if (raw.status !== 'ready') {
-    throw new Error('kurisu-pet: DSH 账号余额查询失败')
+    throw new Error('dsh-amadeus-pet: DSH 账号余额查询失败')
   }
 
   const wallets: WalletView[] = []
@@ -56,7 +56,7 @@ export function accountBalanceFromSnapshot(raw: AccountBalanceSnapshotLike): Bal
   }
 
   if (wallets.length === 0) {
-    throw new Error('kurisu-pet: 账号余额响应里没有可用的钱包')
+    throw new Error('dsh-amadeus-pet: 账号余额响应里没有可用的钱包')
   }
 
   return { wallets, source: 'account' }
@@ -77,12 +77,12 @@ interface OfficialBalanceBody {
 export function officialBalanceFromBody(body: unknown): BalanceView {
   const infos = (body as OfficialBalanceBody | null)?.balance_infos
   if (!Array.isArray(infos) || infos.length === 0) {
-    throw new Error('kurisu-pet: DeepSeek 余额响应缺少 balance_infos')
+    throw new Error('dsh-amadeus-pet: DeepSeek 余额响应缺少 balance_infos')
   }
 
   const wallets: WalletView[] = infos.map((info) => {
     const currency = typeof info.currency === 'string' ? info.currency : ''
-    if (currency === '') throw new Error('kurisu-pet: DeepSeek 余额条目缺少 currency')
+    if (currency === '') throw new Error('dsh-amadeus-pet: DeepSeek 余额条目缺少 currency')
     return {
       currency,
       total: asDecimal(info.total_balance, `${currency}.total_balance`),
@@ -108,7 +108,7 @@ export function createOfficialApiBalanceQuery(options: {
   return {
     label: 'DeepSeek 官方余额',
     async query({ signal } = {}) {
-      if (apiKey.trim() === '') throw new Error('kurisu-pet: 未配置 DEEPSEEK_API_KEY')
+      if (apiKey.trim() === '') throw new Error('dsh-amadeus-pet: 未配置 DEEPSEEK_API_KEY')
 
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -125,7 +125,7 @@ export function createOfficialApiBalanceQuery(options: {
           signal: controller.signal,
         })
         if (!res.ok) {
-          throw new Error(`kurisu-pet: DeepSeek 余额 HTTP ${res.status}`)
+          throw new Error(`dsh-amadeus-pet: DeepSeek 余额 HTTP ${res.status}`)
         }
         return officialBalanceFromBody(await res.json())
       } finally {
@@ -156,7 +156,7 @@ export function createAccountBalanceQuery(account: AccountServiceLike): BalanceQ
  * 全挂时把每个源的失败原因都抛出来，方便定位到底缺 API Key 还是没登录。
  */
 export function createFallbackBalanceQuery(sources: readonly BalanceQuery[]): BalanceQuery {
-  if (sources.length === 0) throw new Error('kurisu-pet: 没有可用的余额数据源')
+  if (sources.length === 0) throw new Error('dsh-amadeus-pet: 没有可用的余额数据源')
   if (sources.length === 1) return sources[0]!
 
   return {

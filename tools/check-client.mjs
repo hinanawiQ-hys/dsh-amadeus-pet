@@ -86,13 +86,13 @@ const tab = await browser.newPage({ viewport: { width: 900, height: 700 } })
 
 try {
   // 固定指向测试用的假宿主，避免连到 38571 上真正在跑的插件
-  await tab.addInitScript((base) => { window.__KURISU_PET_BASE__ = base }, `http://127.0.0.1:${hostPort}`)
+  await tab.addInitScript((base) => { window.__AMADEUS_PET_BASE__ = base }, `http://127.0.0.1:${hostPort}`)
   await tab.goto(`http://127.0.0.1:${webPort}/`, { waitUntil: 'load' })
   await tab.waitForFunction(() => window.__clientDef !== undefined)
 
-  const bubbleHidden = () => tab.evaluate(() => document.querySelector('.kp-bubble').hidden)
-  const bubbleText = () => tab.evaluate(() => document.querySelector('.kp-body').innerText)
-  const imgSrc = () => tab.evaluate(() => document.querySelector('.kp-char img').src)
+  const bubbleHidden = () => tab.evaluate(() => document.querySelector('.ap-bubble').hidden)
+  const bubbleText = () => tab.evaluate(() => document.querySelector('.ap-body').innerText)
+  const imgSrc = () => tab.evaluate(() => document.querySelector('.ap-char img').src)
 
   await check('模块 id 必须是包名（否则加载器按 id 找不到）', async () => {
     const pkg = JSON.parse(await readFile(join(ROOT, 'plugin', 'package.json'), 'utf8'))
@@ -110,17 +110,17 @@ try {
   })
 
   await check('桌宠渲染进页面，立绘能加载', async () => {
-    await tab.waitForSelector('.kp-pet')
+    await tab.waitForSelector('.ap-pet')
     await tab.waitForFunction(() => {
-      const img = document.querySelector('.kp-char img')
+      const img = document.querySelector('.ap-char img')
       return img && img.complete && img.naturalWidth > 0
     }, null, { timeout: 8000 })
     assert.match(await imgSrc(), /\/pet\/pose\/pose-01-idle\.png$/)
   })
 
   await check('悬停人物 → 气泡出现并显示台词', async () => {
-    await tab.hover('.kp-char')
-    await tab.waitForFunction(() => !document.querySelector('.kp-bubble').hidden, null, { timeout: 3000 })
+    await tab.hover('.ap-char')
+    await tab.waitForFunction(() => !document.querySelector('.ap-bubble').hidden, null, { timeout: 3000 })
     const text = await bubbleText()
     assert.ok(text.trim().length > 0, '气泡是空的')
     assert.match(await imgSrc(), /pose-02-talk\.png$/)
@@ -128,7 +128,7 @@ try {
 
   await check('点人物 → 相位不变（显式空操作）', async () => {
     const before = await bubbleText()
-    const box = await tab.locator('.kp-char img').boundingBox()
+    const box = await tab.locator('.ap-char img').boundingBox()
     await tab.mouse.click(box.x + box.width / 2, box.y + box.height * 0.7)
     await tab.waitForTimeout(150)
     assert.equal(await bubbleText(), before)
@@ -136,9 +136,9 @@ try {
   })
 
   await check('点气泡 → 显示余额与 token（两位小数 / 只显示剩余量）', async () => {
-    await tab.click('.kp-bubble')
+    await tab.click('.ap-bubble')
     await tab.waitForFunction(
-      () => !document.querySelector('.kp-body').innerText.includes('正在查询'),
+      () => !document.querySelector('.ap-body').innerText.includes('正在查询'),
       null,
       { timeout: 6000 },
     )
@@ -151,14 +151,14 @@ try {
   })
 
   await check('再点气泡 → 收起', async () => {
-    await tab.click('.kp-bubble')
-    await tab.waitForFunction(() => document.querySelector('.kp-bubble').hidden, null, { timeout: 3000 })
+    await tab.click('.ap-bubble')
+    await tab.waitForFunction(() => document.querySelector('.ap-bubble').hidden, null, { timeout: 3000 })
     assert.match(await imgSrc(), /pose-01-idle\.png$/)
   })
 
   await check('重复 apply 不会挂出两个桌宠', async () => {
     await tab.evaluate(() => window.__applyClient({ effect: () => {} }))
-    const count = await tab.evaluate(() => document.querySelectorAll('.kp-pet').length)
+    const count = await tab.evaluate(() => document.querySelectorAll('.ap-pet').length)
     assert.equal(count, 1, '重复挂载应该幂等')
   })
   await check('卸载时清干净 DOM（不留残影）', async () => {
@@ -169,11 +169,11 @@ try {
       await fresh.evaluate(() => {
         window.__applyClient({ effect: (fn) => { window.__cleanup = fn() } })
       })
-      await fresh.waitForSelector('.kp-pet')
+      await fresh.waitForSelector('.ap-pet')
       await fresh.evaluate(() => window.__cleanup())
       await fresh.waitForTimeout(120)
-      const left = await fresh.evaluate(() => document.querySelectorAll('.kp-pet').length)
-      const styleLeft = await fresh.evaluate(() => [...document.querySelectorAll('style')].filter((s) => s.textContent.includes('.kp-pet')).length)
+      const left = await fresh.evaluate(() => document.querySelectorAll('.ap-pet').length)
+      const styleLeft = await fresh.evaluate(() => [...document.querySelectorAll('style')].filter((s) => s.textContent.includes('.ap-pet')).length)
       assert.equal(left, 0, '卸载后还留着桌宠节点')
       assert.equal(styleLeft, 0, '卸载后还留着注入的样式')
     } finally {

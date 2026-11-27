@@ -9,7 +9,7 @@
  * 之所以先给 HTTP 而不是直接给某个 GUI 框架：功能层与渲染层解耦，
  * 换 Electron / Tauri / 浏览器插件都不用重写。
  *
- * @module kurisu-pet/src/host/http-server
+ * @module dsh-amadeus-pet/src/host/http-server
  */
 
 import { createServer } from 'node:http'

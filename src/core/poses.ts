@@ -15,7 +15,7 @@
  * 后两张暂时没有对应的状态，留作扩展——它们已经在 assets/poses/ 里，
  * 接上新的交互只需要加一条映射，不用重新画图。
  *
- * @module kurisu-pet/src/core/poses
+ * @module dsh-amadeus-pet/src/core/poses
  */
 
 import type { PetSnapshot } from './state.ts'

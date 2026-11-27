@@ -1,9 +1,9 @@
 /**
- * dsh-kurisu-pet —— 宿主半：提供数据接口，并（可选）拉起独立桌面窗口。
+ * dsh-amadeus-pet —— 宿主半：提供数据接口，并（可选）拉起独立桌面窗口。
  *
  * 默认只做数据服务：桌宠本体由 `client.js` 渲染在 DSH 页面里，
  * 这样全屏时天然可见（不用跟 macOS 的 Space 较劲）。
- * 想要独立的桌面窗口时设 `DSH_KURISU_PET_DESKTOP=1`。
+ * 想要独立的桌面窗口时设 `DSH_AMADEUS_PET_DESKTOP=1`。
  *
  * 三件事：
  *   1. `apply()` 里拉起 Electron 桌宠，并把 DSH 的 pid 传给它（跟随启停）
@@ -28,16 +28,16 @@ import { createTokenServer, DEFAULT_PORT } from './token-server.mjs'
  * 桌宠工程根目录。
  *
  * 默认按本文件位置推导（plugin/ 的上一级就是项目根），这样 clone 到任何路径都能跑；
- * 需要指向别处时用 `DSH_KURISU_PET_ROOT` 覆盖。
+ * 需要指向别处时用 `DSH_AMADEUS_PET_ROOT` 覆盖。
  */
-const PET_ROOT = process.env.DSH_KURISU_PET_ROOT ?? fileURLToPath(new URL('..', import.meta.url))
+const PET_ROOT = process.env.DSH_AMADEUS_PET_ROOT ?? fileURLToPath(new URL('..', import.meta.url))
 const MAIN = join(PET_ROOT, 'desktop', 'main.mjs')
 /** token 服务端口，从 38571 起，最多尝试 10 个。 */
-const TOKEN_PORT = Number(process.env.DSH_KURISU_PET_PORT ?? DEFAULT_PORT)
+const TOKEN_PORT = Number(process.env.DSH_AMADEUS_PET_PORT ?? DEFAULT_PORT)
 /** 是否额外拉起独立 Electron 桌宠（默认关：页面内渲染就够，且全屏可见）。 */
-const SPAWN_DESKTOP = process.env.DSH_KURISU_PET_DESKTOP === '1'
+const SPAWN_DESKTOP = process.env.DSH_AMADEUS_PET_DESKTOP === '1'
 
-export const name = 'kurisu-pet'
+export const name = 'amadeus-pet'
 
 /** 关服务：吞掉拒绝，避免任何异步异常漏到 DSH 里。 */
 function closeQuietly(server) {
@@ -53,7 +53,7 @@ function closeQuietly(server) {
 
 function log(...args) {
   try {
-    console.log('[kurisu-pet]', ...args)
+    console.log('[dsh-amadeus-pet]', ...args)
   } catch {
     /* 忽略 */
   }
@@ -120,7 +120,7 @@ export function apply(ctx) {
   if (SPAWN_DESKTOP && electron === null) {
     log('找不到 Electron，未启动独立桌宠窗口。请先在', PET_ROOT, '执行 npm install')
   } else if (!SPAWN_DESKTOP) {
-    log('桌宠在 DSH 页面内渲染（如需独立桌面窗口，设 DSH_KURISU_PET_DESKTOP=1）')
+    log('桌宠在 DSH 页面内渲染（如需独立桌面窗口，设 DSH_AMADEUS_PET_DESKTOP=1）')
   } else {
     try {
       child = spawnPet({

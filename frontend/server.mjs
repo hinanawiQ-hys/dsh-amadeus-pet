@@ -65,7 +65,7 @@ function demoPorts() {
  * DSH 插件转发出来的 token 服务地址。
  * 插件端口被占用时会往后顺延，所以这里也按同样的范围探测一次并缓存。
  */
-const TOKEN_PORT_BASE = Number(process.env.DSH_KURISU_PET_PORT ?? 38571)
+const TOKEN_PORT_BASE = Number(process.env.DSH_AMADEUS_PET_PORT ?? 38571)
 let resolvedTokenUrl = null
 
 async function probeTokenService() {

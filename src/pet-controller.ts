@@ -7,7 +7,7 @@
  *
  * 所有"副作用"（拉数据、宽限计时）都在这里执行，状态机本身保持纯净。
  *
- * @module kurisu-pet/src/pet-controller
+ * @module dsh-amadeus-pet/src/pet-controller
  */
 
 import { reduce } from './core/machine.ts'

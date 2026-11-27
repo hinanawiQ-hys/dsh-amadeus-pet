@@ -10,7 +10,7 @@
  * 之所以把人物和气泡拆成两个事件，是因为"点在哪个元素上"是交互契约的一部分，
  * 不能靠坐标或层级去猜——猜错就会出现"点人物也翻开余额"的 bug。
  *
- * @module kurisu-pet/src/core/machine
+ * @module dsh-amadeus-pet/src/core/machine
  */
 
 import { INITIAL_SNAPSHOT } from './state.ts'
@@ -187,7 +187,7 @@ export function reduce(
     default: {
       // 穷尽性检查：新增事件忘记处理时这里会编译报错。
       const never: never = event
-      throw new Error(`kurisu-pet: 未处理的事件 ${JSON.stringify(never)}`)
+      throw new Error(`dsh-amadeus-pet: 未处理的事件 ${JSON.stringify(never)}`)
     }
   }
 }

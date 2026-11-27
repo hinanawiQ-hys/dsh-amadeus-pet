@@ -26,8 +26,8 @@ const result = await build({
 const code = result.outputFiles[0].text
 
 // id 必须是**包名**：DSH 的客户端加载器按 id 解析模块，
-// 写成别的名字会在 queue 里永远匹配不上（踩过：写成 'kurisu-pet' 导致整只桌宠不出现）
-const MODULE_ID = 'dsh-kurisu-pet'
+// 写成别的名字会在 queue 里永远匹配不上（踩过：写成 'dsh-amadeus-pet' 导致整只桌宠不出现）
+const MODULE_ID = 'dsh-amadeus-pet'
 
 const wrapped = `// 由 tools/build-client.mjs 生成，请勿手改
 // 源码：plugin/client.src.ts

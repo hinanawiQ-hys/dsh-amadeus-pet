@@ -42,7 +42,7 @@ function fakePluginServer(payload, health = true) {
 
 /** 让桌宠服务去连指定端口（模块加载时读环境变量，所以必须先设再 import）。 */
 async function loadPetServer(port) {
-  process.env.DSH_KURISU_PET_PORT = String(port)
+  process.env.DSH_AMADEUS_PET_PORT = String(port)
   delete process.env.PET_DEMO
   // 每次都要全新模块，否则会缓存上一次的端口
   const url = new URL('../frontend/server.mjs', import.meta.url)

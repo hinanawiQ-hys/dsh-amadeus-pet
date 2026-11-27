@@ -27,10 +27,10 @@ export function spawnPet(options) {
   } = options
 
   if (typeof electron !== 'string' || electron === '') {
-    throw new Error('kurisu-pet: 缺少 Electron 可执行文件路径')
+    throw new Error('dsh-amadeus-pet: 缺少 Electron 可执行文件路径')
   }
   if (typeof main !== 'string' || main === '') {
-    throw new Error('kurisu-pet: 缺少桌宠入口路径')
+    throw new Error('dsh-amadeus-pet: 缺少桌宠入口路径')
   }
 
   // ❗ 必须去掉：这个变量会让 Electron 退化成一个普通 Node 进程

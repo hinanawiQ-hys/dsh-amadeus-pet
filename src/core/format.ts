@@ -4,7 +4,7 @@
  * 原则：**只做排版，不做换算**。余额字符串原样保留精度，
  * 这里只负责加货币符号、分隔符和万/亿后缀。
  *
- * @module kurisu-pet/src/core/format
+ * @module dsh-amadeus-pet/src/core/format
  */
 
 import type { BalanceView, TokenView } from './state.ts'

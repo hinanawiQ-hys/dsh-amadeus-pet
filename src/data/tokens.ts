@@ -9,7 +9,7 @@
  * token-meter 的测量是"回放会话日志"得到的，确定且不调模型，但**它是参考数字不是计费记录**，
  * 所以这里额外标注 `accuracy`，让前端能决定要不要加个"约"字。
  *
- * @module kurisu-pet/src/data/tokens
+ * @module dsh-amadeus-pet/src/data/tokens
  */
 
 import type { TokenView } from '../core/state.ts'
