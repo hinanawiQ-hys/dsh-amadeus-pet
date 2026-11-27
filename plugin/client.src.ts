@@ -20,8 +20,18 @@ const PORT_TRIES = 10
 
 let baseUrl: string | null = null
 
+declare global {
+  interface Window { __KURISU_PET_BASE__?: string }
+}
+
 async function resolveBase(): Promise<string | null> {
   if (baseUrl !== null) return baseUrl
+  // 测试/调试可以直接指定宿主地址，省掉端口探测
+  const forced = typeof window !== 'undefined' ? window.__KURISU_PET_BASE__ : undefined
+  if (typeof forced === 'string' && forced !== '') {
+    baseUrl = forced
+    return forced
+  }
   for (let offset = 0; offset < PORT_TRIES; offset += 1) {
     const candidate = `http://127.0.0.1:${PORT_BASE + offset}`
     try {

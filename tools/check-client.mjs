@@ -85,12 +85,20 @@ const browser = await chromium.launch()
 const tab = await browser.newPage({ viewport: { width: 900, height: 700 } })
 
 try {
+  // 固定指向测试用的假宿主，避免连到 38571 上真正在跑的插件
+  await tab.addInitScript((base) => { window.__KURISU_PET_BASE__ = base }, `http://127.0.0.1:${hostPort}`)
   await tab.goto(`http://127.0.0.1:${webPort}/`, { waitUntil: 'load' })
   await tab.waitForFunction(() => window.__clientDef !== undefined)
 
   const bubbleHidden = () => tab.evaluate(() => document.querySelector('.kp-bubble').hidden)
   const bubbleText = () => tab.evaluate(() => document.querySelector('.kp-body').innerText)
   const imgSrc = () => tab.evaluate(() => document.querySelector('.kp-char img').src)
+
+  await check('模块 id 必须是包名（否则加载器按 id 找不到）', async () => {
+    const pkg = JSON.parse(await readFile(join(ROOT, 'plugin', 'package.json'), 'utf8'))
+    const id = await tab.evaluate(() => window.__clientDef.id)
+    assert.equal(id, pkg.name, `id 应为包名 ${pkg.name}，实际 ${id}`)
+  })
 
   await check('加载器拿到了模块定义，apply 是函数', async () => {
     const info = await tab.evaluate(() => {

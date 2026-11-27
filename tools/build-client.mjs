@@ -25,10 +25,14 @@ const result = await build({
 
 const code = result.outputFiles[0].text
 
+// id 必须是**包名**：DSH 的客户端加载器按 id 解析模块，
+// 写成别的名字会在 queue 里永远匹配不上（踩过：写成 'kurisu-pet' 导致整只桌宠不出现）
+const MODULE_ID = 'dsh-kurisu-pet'
+
 const wrapped = `// 由 tools/build-client.mjs 生成，请勿手改
 // 源码：plugin/client.src.ts
 window.__ModuleLoader__.load({
-  id: 'kurisu-pet',
+  id: ${JSON.stringify(MODULE_ID)},
   factory: (require) => {
     const module = { exports: {} }
     const exports = module.exports

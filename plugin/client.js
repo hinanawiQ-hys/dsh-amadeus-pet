@@ -1,7 +1,7 @@
 // 由 tools/build-client.mjs 生成，请勿手改
 // 源码：plugin/client.src.ts
 window.__ModuleLoader__.load({
-  id: 'kurisu-pet',
+  id: "dsh-kurisu-pet",
   factory: (require) => {
     const module = { exports: {} }
     const exports = module.exports
@@ -457,6 +457,11 @@ var PORT_TRIES = 10;
 var baseUrl = null;
 async function resolveBase() {
   if (baseUrl !== null) return baseUrl;
+  const forced = typeof window !== "undefined" ? window.__KURISU_PET_BASE__ : void 0;
+  if (typeof forced === "string" && forced !== "") {
+    baseUrl = forced;
+    return forced;
+  }
   for (let offset = 0; offset < PORT_TRIES; offset += 1) {
     const candidate = `http://127.0.0.1:${PORT_BASE + offset}`;
     try {
