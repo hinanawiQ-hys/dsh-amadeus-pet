@@ -1,6 +1,6 @@
 # kurisu-pet · 牧濑红莉栖桌宠
 
-透明桌面宠物：悬停出气泡、点气泡看余额与剩余 token，点人物不推进。交互遵循需求原文：
+**渲染在 DSH 页面里**的桌宠：悬停出气泡、点气泡看余额与剩余 token，点人物不推进。交互遵循需求原文：
 
 1. **鼠标放在人物上** → 气泡出现，内容是随机一条命运石之门台词
 2. **点一下气泡** → 气泡内容换成「余额 + 剩余 token」
@@ -12,12 +12,27 @@
 
 ![桌宠气泡](assets/preview/07-compact.png)
 
+## 两种形态
+
+| 形态 | 说明 |
+| --- | --- |
+| **页面内**（默认） | 由 `plugin/client.js` 渲染在 DSH 界面右下角。**DSH 全屏时天然可见**，不涉及 macOS 的 Space |
+| 独立桌面窗口（可选） | 设 `DSH_KURISU_PET_DESKTOP=1` 才会拉起 Electron 窗口；它在 macOS 原生全屏时会不可见（系统把别的 App 的全屏 Space 屏蔽了），已不是默认路径 |
+
+> 早期版本是可独立浮在桌面上的 Electron 窗口。实测在 macOS 原生全屏下，
+> 把窗层提到 `screen-saver`、`visibleOnAllWorkspaces`、`dock.hide()`、反复 `moveTop()`
+> 全都无效；唯一能挤进全屏 Space 的做法是周期性 `app.focus({steal:true})`，
+> 那会不停抢焦点、打断打字，所以改成页面内渲染。
+
 ## 安装（让桌宠跟着 DSH 启停）
 
 ```bash
-npm install && npm run build          # 装依赖 + 打包渲染层（含 Electron 二进制）
+npm install && npm run build          # 装依赖 + 打包渲染层与客户端插件
 ln -sfn "$(pwd)/plugin" ~/.dsh/profiles/<你的profile>/node_modules/dsh-kurisu-pet
 ```
+
+> `plugin/package.json` 里的 `dsh.client` 清单让 DSH 把 `client.js` 一起装进页面；
+> 宿主半则提供 `/pet/info`、`/pet/token`、`/pet/balance`、`/pet/pose/*` 这些本地接口。
 
 再在 `~/.dsh/profiles/<你的profile>/cordis.patch.yml` 末尾追加：
 

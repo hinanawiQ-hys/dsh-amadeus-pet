@@ -1,18 +1,22 @@
 {
   "name": "kurisu-pet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "牧濑红莉栖桌宠：透明桌面窗口、独立气泡交互与账户信息端口",
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "test": "node --test test/*.test.ts",
     "demo": "node demo/terminal-demo.ts",
-    "build": "node tools/build.mjs",
+    "build": "node tools/build.mjs && node tools/build-client.mjs",
     "preview": "npm run build && node frontend/server.mjs",
     "desktop": "npm run build && node desktop/launch.mjs",
     "test:browser": "node frontend/smoke.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:client": "node tools/build-client.mjs",
+    "test:client": "node tools/check-client.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

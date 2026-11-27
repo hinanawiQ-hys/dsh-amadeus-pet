@@ -6,6 +6,11 @@
  *   - 这里固定 127.0.0.1 的端口，桌宠一个常量 URL 就能连
  */
 import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { dirname, join, normalize } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const POSE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'poses')
 
 export const DEFAULT_PORT = 38571
 
@@ -40,7 +45,9 @@ export function createTokenServer(options) {
     }
 
     if (url.pathname === '/pet/health') {
-      sendJson(res, 200, { ok: true })
+      // pet 字段是协议版本标记：老版本宿主只回 {ok:true}，
+      // 客户端据此跳过它，避免连到没有 /pet/info 的旧实例上吃 404
+      sendJson(res, 200, { ok: true, pet: 2 })
       return
     }
 
@@ -63,6 +70,54 @@ export function createTokenServer(options) {
       }
       // 拿不到就明确回 token: null，绝不编数字
       sendJson(res, 200, { ok: error === null, token, error })
+      return
+    }
+
+    // 立绘：浏览器半直接 <img src> 引用
+    if (url.pathname.startsWith('/pet/pose/')) {
+      const file = normalize(join(POSE_DIR, url.pathname.slice('/pet/pose/'.length)))
+      if (!file.startsWith(POSE_DIR)) {
+        res.writeHead(403).end()
+        return
+      }
+      readFile(file)
+        .then((data) => {
+          res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' })
+          res.end(data)
+        })
+        .catch(() => {
+          res.writeHead(404).end()
+        })
+      return
+    }
+
+    // 一次拿齐两路数据，浏览器半只打一个请求
+    if (url.pathname === '/pet/info') {
+      void (async () => {
+        let token = null
+        let balance = null
+        const warnings = []
+        try {
+          token = readView()
+        } catch (error) {
+          warnings.push(`token: ${String(error?.message ?? error)}`)
+        }
+        if (typeof readBalance === 'function') {
+          try {
+            balance = await readBalance()
+          } catch (error) {
+            warnings.push(`余额: ${String(error?.message ?? error)}`)
+          }
+        } else {
+          warnings.push('余额数据源未配置')
+        }
+        if (token === null && !warnings.some((w) => w.startsWith('token'))) warnings.push('token: 不可用')
+        try {
+          sendJson(res, 200, { balance, tokens: token, warnings: warnings.length ? warnings : null })
+        } catch {
+          /* 响应已断开 */
+        }
+      })()
       return
     }
 

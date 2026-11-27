@@ -104,6 +104,14 @@ async function createWindow() {
   // 显式显示：透明窗口在部分 macOS 版本上加载后并不会自动出现在屏上。
   // 用 showInactive 是为了不把焦点从用户正在用的 App 抢走。
   win.showInactive()
+  // 临时诊断：把窗口真实状态打到日志里
+  setTimeout(() => {
+    if (win === null || win.isDestroyed()) return
+    console.log(
+      '[pet] visible=%s alwaysOnTop=%s minimized=%s bounds=%s',
+      win.isVisible(), win.isAlwaysOnTop(), win.isMinimized(), JSON.stringify(win.getBounds()),
+    )
+  }, 1500)
 
   win.on('closed', () => {
     win = null

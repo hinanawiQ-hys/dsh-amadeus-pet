@@ -1,5 +1,9 @@
 /**
- * dsh-kurisu-pet —— 桌宠跟随 DSH 启停，并把会话的 token 状态转发出去。
+ * dsh-kurisu-pet —— 宿主半：提供数据接口，并（可选）拉起独立桌面窗口。
+ *
+ * 默认只做数据服务：桌宠本体由 `client.js` 渲染在 DSH 页面里，
+ * 这样全屏时天然可见（不用跟 macOS 的 Space 较劲）。
+ * 想要独立的桌面窗口时设 `DSH_KURISU_PET_DESKTOP=1`。
  *
  * 三件事：
  *   1. `apply()` 里拉起 Electron 桌宠，并把 DSH 的 pid 传给它（跟随启停）
@@ -30,6 +34,8 @@ const PET_ROOT = process.env.DSH_KURISU_PET_ROOT ?? fileURLToPath(new URL('..', 
 const MAIN = join(PET_ROOT, 'desktop', 'main.mjs')
 /** token 服务端口，从 38571 起，最多尝试 10 个。 */
 const TOKEN_PORT = Number(process.env.DSH_KURISU_PET_PORT ?? DEFAULT_PORT)
+/** 是否额外拉起独立 Electron 桌宠（默认关：页面内渲染就够，且全屏可见）。 */
+const SPAWN_DESKTOP = process.env.DSH_KURISU_PET_DESKTOP === '1'
 
 export const name = 'kurisu-pet'
 
@@ -107,12 +113,14 @@ export function apply(ctx) {
     // DSH 会把它当成致命错误直接退出（本鱼已经这么崩过一次）
     .catch((error) => log('token 服务启动失败：', error))
 
-  /* ---------- 2. 拉起桌宠 ---------- */
-  const electron = resolveElectron()
+  /* ---------- 2. （可选）拉起独立桌面窗口 ---------- */
   let child = null
+  const electron = SPAWN_DESKTOP ? resolveElectron() : null
 
-  if (electron === null) {
-    log('找不到 Electron，未启动桌宠。请先在', PET_ROOT, '执行 npm install')
+  if (SPAWN_DESKTOP && electron === null) {
+    log('找不到 Electron，未启动独立桌宠窗口。请先在', PET_ROOT, '执行 npm install')
+  } else if (!SPAWN_DESKTOP) {
+    log('桌宠在 DSH 页面内渲染（如需独立桌面窗口，设 DSH_KURISU_PET_DESKTOP=1）')
   } else {
     try {
       child = spawnPet({
