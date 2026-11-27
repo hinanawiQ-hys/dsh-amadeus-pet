@@ -34,6 +34,9 @@ ln -sfn "$(pwd)/plugin" ~/.dsh/profiles/<你的profile>/node_modules/dsh-kurisu-
 > `plugin/package.json` 里的 `dsh.client` 清单让 DSH 把 `client.js` 一起装进页面；
 > 宿主半则提供 `/pet/info`、`/pet/token`、`/pet/balance`、`/pet/pose/*` 这些本地接口。
 
+**生效范围**：宿主半（数据接口、`cordis.patch.yml`、profile 登记）改动要重启 DSH；
+客户端半（`plugin/client.js`）实测**不用重启**，页面侧会重新拉取模块。
+
 再在 `~/.dsh/profiles/<你的profile>/cordis.patch.yml` 末尾追加：
 
 ```yaml
@@ -217,6 +220,18 @@ ctx.reflect.get('tokenMeter', false)   // 不存在时返回 undefined，不抛
 3. 命中人物或气泡时通过 IPC 关掉穿透，其余位置保持穿透
 
 这样桌宠周边的空白处点一下就是点桌面，不会点不到底下的窗口。
+
+## 踩过的坑
+
+| 现象 | 原因 |
+| --- | --- |
+| 页面里看不到桌宠 | `__ModuleLoader__.load({id})` 的 id 必须是**包名**；写成别的名字，加载器按 id 永远匹配不上 |
+| 同上 | 客户端半只靠 patch 里一条手工 insert 不够：包还得进 `dsh.profile.bundles` 并自带 `dsh.bundle.patch` |
+| 全屏后桌宠消失 | 独立 Electron 窗口进不了 macOS 全屏 Space；唯一有效手段是反复抢焦点，已放弃桌面窗口路线 |
+| 点开余额后没反应 | `withTimeout` 只 abort 不 reject，遇到不理会 signal 的查询会永远挂着 |
+| DSH 直接退出 | 插件里 `ctx.llm.resolveModelInfo()` 是 async，裸调用产生的未处理拒绝会被 DSH 判为 fatal |
+| 余额显示不可用 | `getBalance(client)` 必须传 `{version, locale, timezoneOffsetSeconds}`，否则内部读 `client.version` 就抛错 |
+| 拖动不跟手 | 用窗口内坐标算位移，窗口自己在动导致增量被抵消；改用屏幕坐标 + 抓取偏移 |
 
 ## 已知未做
 
