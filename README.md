@@ -209,3 +209,10 @@ ctx.reflect.get('tokenMeter', false)   // 不存在时返回 undefined，不抛
   「不可用」，要接上得做一层 DSH cordis 插件把会话数据转发出来（功能层已就绪，只需薄封装）
 - 台词池只有 10 句，且只收能确认是红莉栖本人说的；加台词直接改 `src/core/quotes.ts`
 - `pose-04-pat`（摸头）与 `pose-06-sleepy`（打瞌睡）两张图已就位，但还没有对应的状态机分支
+
+## 开发文档
+
+- [`docs/FRONTEND-BRIEF.md`](docs/FRONTEND-BRIEF.md) —— 前端任务书：牧濑红莉栖是谁、画风要求、
+  三个相位的交互契约、素材规格。后来由本仓渲染层直接实现，留作设计依据。
+- 端到端验收脚本：`tools/check-desktop.mjs`（真 Electron 窗口）、`tools/check-lifecycle.mjs`
+  （插件启停 + 看门狗）、`frontend/smoke.mjs`（浏览器交互契约）。
