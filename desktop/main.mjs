@@ -49,6 +49,24 @@ function initialPosition() {
   }
 }
 
+/**
+ * 让窗口浮在所有东西之上，包括**其他 App 的全屏窗口**。
+ *
+ * 关键点（踩过的坑）：
+ *   - 窗层用 'screen-saver'，不是 'floating'。macOS 全屏窗口的窗层比 floating 高，
+ *     用 floating 时桌宠一进全屏就被压到后面看不见了。
+ *   - setVisibleOnAllWorkspaces 要带 visibleOnFullScreen，否则不跟随全屏 Space。
+ *   - skipTransformProcessType 避免 Electron 为了这个设置去改进程类型（会闪 Dock）。
+ */
+function applyOverlayBehavior(target) {
+  if (target === null || target.isDestroyed()) return
+  target.setAlwaysOnTop(true, 'screen-saver')
+  target.setVisibleOnAllWorkspaces(true, {
+    visibleOnFullScreen: true,
+    skipTransformProcessType: true,
+  })
+}
+
 async function createWindow() {
   server = await startServer({ port: 0 })
   const address = server.address()
@@ -77,11 +95,15 @@ async function createWindow() {
     },
   })
 
-  win.setAlwaysOnTop(true, 'floating')
-  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
+  applyOverlayBehavior(win)
   win.setIgnoreMouseEvents(true, { forward: true })
 
   await win.loadURL(`http://127.0.0.1:${port}/`)
+  // 加载完再设一次：有些系统版本在窗口映射前后会重置窗层
+  applyOverlayBehavior(win)
+  // 显式显示：透明窗口在部分 macOS 版本上加载后并不会自动出现在屏上。
+  // 用 showInactive 是为了不把焦点从用户正在用的 App 抢走。
+  win.showInactive()
 
   win.on('closed', () => {
     win = null

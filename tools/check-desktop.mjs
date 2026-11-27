@@ -78,7 +78,10 @@ await check('点气泡 → 切到余额页，动作与数据状态一致', async
   const text = await page.evaluate(() => document.getElementById('bubble-content').innerText)
   const src = await poseSrc()
   assert.match(text, /余额/, '气泡里没有余额这一项')
-  assert.match(text, /剩余 token/, '气泡里没有剩余 token 这一项')
+  // 新契约：只显示剩余量，形如「token 62.7万」，不再带总量和百分比
+  assert.match(text, /token\s+\S+/, `token 行应只显示剩余量，实际：${text}`)
+  assert.equal(/\d\s*\/\s*\d/.test(text), false, '不该再出现 剩余/总量 这种斜杠写法')
+  assert.equal(text.includes('%'), false, '不该再出现百分比')
 
   if (/不可用/.test(text)) {
     // 没有 DSH 会话时：必须明说不可用，且换成抱臂嫌弃脸——绝不能出现假数字
